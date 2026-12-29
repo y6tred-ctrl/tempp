@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -11,8 +12,13 @@ import java.net.URLEncoder
 object DriveApiClient {
     private val gson = Gson()
 
+    private class HttpStatusException(val code: Int) : Exception("HTTP ¦-TИ¦¬¦-¦¦¦-: $code")
+
+    // ¦Я¦-¦-TВ¦-TАTП¦¦¦- TВ¦-¦¬TМ¦¦¦- TВ¦-, TЗTВ¦- ¦-¦-¦¦¦¦TВ ¦¬¦¬¦-¦¦¦-¦¬TВTМTБTП TБ¦-¦-¦-: ¦-¦-TАTЛ¦- TБ¦-TП¦¬¦¬ ¦¬¦¬¦¬ ¦-TА¦¦¦-¦¦¦-¦-¦-TП ¦-TИ¦¬¦-¦¦¦- TБ¦¦TА¦-¦¦TА¦-.
+    private fun isTransient(e: Exception): Boolean =
+        e is IOException || (e is HttpStatusException && (e.code == 429 || e.code >= 500))
+
     private suspend fun fetchWithRetry(urlString: String, maxRetries: Int = 2): String {
-        var lastException: Exception? = null
         for (attempt in 0..maxRetries) {
             try {
                 return withContext(Dispatchers.IO) {

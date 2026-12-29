@@ -84,6 +84,13 @@ val defaultExtractorsFactory = DefaultExtractorsFactory()
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
+    // ¦б¦-¦-TЕ¦¬¦-¦-¦-¦¬¦¦ ¦¬TА¦¬¦¬¦-¦¦¦¦¦-¦¬TП ¦¬¦¬ ¦-¦¦¦+¦-¦-¦-¦¬TЕ = ¦¬¦-¦¦TАTЛTВTМ ¦¬¦¬¦¦¦¦TА ¦¬ TГ¦-TА¦-TВTМ TГ¦-¦¦¦+¦-¦-¦¬¦¦¦-¦¬¦¦.
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        mediaSession?.player?.stop()
+        stopSelf()
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         if (lastAudioSessionId != C.AUDIO_SESSION_ID_UNSET) {
             val intent = Intent(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION).apply {

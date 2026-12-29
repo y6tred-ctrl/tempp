@@ -12,14 +12,12 @@ import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
-import java.io.File
-import java.io.FileOutputStream
+import java.io.IOException
 
 @OptIn(UnstableApi::class)
 class WavpackExtractor : Extractor {
     private var output: ExtractorOutput? = null
     private var trackOutput: TrackOutput? = null
-    private var tempFile: File? = null
     private var handle: Long = 0L
     private var bytesPerSample: Int = 2
     private var channels: Int = 2
@@ -88,22 +86,20 @@ class WavpackExtractor : Extractor {
         val track = trackOutput ?: return Extractor.RESULT_END_OF_INPUT
 
         if (!initializedDecoder) {
-            val file = File.createTempFile("wv_stream_", ".wv")
-            tempFile = file
-            val chunk = ByteArray(64 * 1024)
-            FileOutputStream(file).use { out ->
-                while (true) {
-                    val readCount = input.read(chunk, 0, chunk.size)
-                    if (readCount == C.RESULT_END_OF_INPUT) break
-                    if (readCount > 0) out.write(chunk, 0, readCount)
+            skipId3v2Tag(input)
+
+            val bridge = WavpackNative.Reader { buffer, length ->
+                try {
+                    input.read(buffer, 0, length)
+                } catch (_: Exception) {
+                    READ_ERROR
                 }
             }
-
-            val h = WavpackNative.openFile(file.absolutePath)
-            if (h == 0L) return Extractor.RESULT_END_OF_INPUT
+            val h = WavpackNative.openStream(bridge)
+            if (h == 0L) throw IOException("¦Э¦¦ TГ¦+¦-¦¬¦-TБTМ ¦-TВ¦¦TАTЛTВTМ ¦¬¦-TВ¦-¦¦ WavPack")
             val fmt = WavpackNative.getFormat(h) ?: run {
                 WavpackNative.close(h)
-                return Extractor.RESULT_END_OF_INPUT
+                throw IOException("¦Э¦¦ TГ¦+¦-¦¬¦-TБTМ ¦¬TА¦-TЗ¦¬TВ¦-TВTМ TД¦-TА¦-¦-TВ WavPack")
             }
 
             handle = h
@@ -129,13 +125,12 @@ class WavpackExtractor : Extractor {
         }
 
         val bytesRead = WavpackNative.readPcm(handle, pcmBuffer)
+        if (bytesRead == READ_ERROR) throw IOException("¦б¦-¦-¦¦ TЗTВ¦¦¦-¦¬TП ¦¬¦-TВ¦-¦¦¦- WavPack")
         if (bytesRead <= 0) {
             return Extractor.RESULT_END_OF_INPUT
         }
 
         val frameBytes = (channels * bytesPerSample).coerceAtLeast(1)
-        val frames = bytesRead / frameBytes
-        val durationUs = (frames * 1_000_000L) / sampleRate.coerceAtLeast(1)
         val timeUs = (totalBytesSent * 1_000_000L) / (sampleRate.coerceAtLeast(1).toLong() * frameBytes)
 
         track.sampleData(ParsableByteArray(pcmBuffer, bytesRead), bytesRead)
@@ -153,11 +148,13 @@ class WavpackExtractor : Extractor {
             WavpackNative.close(handle)
             handle = 0L
         }
-        tempFile?.delete()
-        tempFile = null
         initializedDecoder = false
         totalBytesSent = 0L
         trackOutput = null
         output = null
+    }
+
+    companion object {
+        private const val READ_ERROR = -2
     }
 }

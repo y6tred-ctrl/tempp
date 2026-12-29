@@ -33,7 +33,7 @@ object DriveApiClient {
                     if (code in 200..299) {
                         conn.inputStream.bufferedReader().use { it.readText() }
                     } else {
-                        throw Exception("HTTP ошибка: $code")
+                        throw HttpStatusException(code)
                     }
                 }
             } catch (e: Exception) {

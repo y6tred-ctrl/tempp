@@ -1,4 +1,4 @@
-# Gson TЗ¦¬TВ¦-¦¦TВ TНTВ¦¬ ¦¦¦¬¦-TБTБTЛ TЗ¦¦TА¦¦¦¬ TА¦¦TД¦¬¦¦¦¦TБ¦¬TО тАФ R8 ¦-¦¦ ¦+¦-¦¬¦¦¦¦¦- ¦¬TЕ ¦¬¦¦TА¦¦¦¬¦-¦¦¦-¦-¦-TЛ¦-¦-TВTМ/¦-TЛ¦¦¦¬¦+TЛ¦-¦-TВTМ
+# Gson читает эти классы через рефлексию — R8 не должен их переименовывать/выкидывать
 -keep class com.personal.flacdriveplayer.DriveSource { *; }
 -keep class com.personal.flacdriveplayer.DriveFolder { *; }
 -keep class com.personal.flacdriveplayer.DriveTrack { *; }
@@ -7,8 +7,8 @@
 -keep class com.google.gson.reflect.TypeToken { *; }
 -keep class * extends com.google.gson.reflect.TypeToken
 -keepattributes Signature, *Annotation*
-# Gson 2.10.1 TБTБTЛ¦¬¦-¦¦TВTБTП ¦-¦- sun.misc.Unsafe, ¦¦¦-TВ¦-TА¦-¦¦¦- ¦-¦¦TВ ¦-¦- Android
+# Gson 2.10.1 ссылается на sun.misc.Unsafe, которого нет на Android
 -dontwarn sun.misc.**
 
-# Reader.read ¦-TЛ¦¬TЛ¦-¦-¦¦TВTБTП ¦¬¦¬ ¦-¦-TВ¦¬¦-¦-¦-¦¦¦- ¦¦¦-¦+¦- TЗ¦¦TА¦¦¦¬ JNI (GetMethodID)
+# Reader.read вызывается из нативного кода через JNI (GetMethodID)
 -keep interface com.personal.flacdriveplayer.WavpackNative$Reader { *; }

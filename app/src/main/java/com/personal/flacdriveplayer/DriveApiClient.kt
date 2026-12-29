@@ -12,9 +12,9 @@ import java.net.URLEncoder
 object DriveApiClient {
     private val gson = Gson()
 
-    private class HttpStatusException(val code: Int) : Exception("HTTP ¦-TИ¦¬¦-¦¦¦-: $code")
+    private class HttpStatusException(val code: Int) : Exception("HTTP ошибка: $code")
 
-    // ¦Я¦-¦-TВ¦-TАTП¦¦¦- TВ¦-¦¬TМ¦¦¦- TВ¦-, TЗTВ¦- ¦-¦-¦¦¦¦TВ ¦¬¦¬¦-¦¦¦-¦¬TВTМTБTП TБ¦-¦-¦-: ¦-¦-TАTЛ¦- TБ¦-TП¦¬¦¬ ¦¬¦¬¦¬ ¦-TА¦¦¦-¦¦¦-¦-¦-TП ¦-TИ¦¬¦-¦¦¦- TБ¦¦TА¦-¦¦TА¦-.
+    // Повторяем только то, что может измениться само: обрыв связи или временная ошибка сервера.
     private fun isTransient(e: Exception): Boolean =
         e is IOException || (e is HttpStatusException && (e.code == 429 || e.code >= 500))
 

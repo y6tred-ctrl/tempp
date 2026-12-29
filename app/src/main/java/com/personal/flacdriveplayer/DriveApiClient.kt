@@ -37,13 +37,11 @@ object DriveApiClient {
                     }
                 }
             } catch (e: Exception) {
-                lastException = e
-                if (attempt < maxRetries) {
-                    delay(1000L * (attempt + 1))
-                }
+                if (!isTransient(e) || attempt == maxRetries) throw e
+                delay(1000L * (attempt + 1))
             }
         }
-        throw lastException ?: Exception("Неизвестная ошибка сети")
+        throw Exception("Неизвестная ошибка сети")
     }
 
     suspend fun getFolders(scriptUrl: String): List<DriveFolder> {

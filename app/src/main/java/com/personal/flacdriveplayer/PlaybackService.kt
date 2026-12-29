@@ -84,7 +84,7 @@ val defaultExtractorsFactory = DefaultExtractorsFactory()
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
-    // ¦б¦-¦-TЕ¦¬¦-¦-¦-¦¬¦¦ ¦¬TА¦¬¦¬¦-¦¦¦¦¦-¦¬TП ¦¬¦¬ ¦-¦¦¦+¦-¦-¦-¦¬TЕ = ¦¬¦-¦¦TАTЛTВTМ ¦¬¦¬¦¦¦¦TА ¦¬ TГ¦-TА¦-TВTМ TГ¦-¦¦¦+¦-¦-¦¬¦¦¦-¦¬¦¦.
+    // Смахивание приложения из недавних = закрыть плеер и убрать уведомление.
     override fun onTaskRemoved(rootIntent: Intent?) {
         mediaSession?.player?.stop()
         stopSelf()

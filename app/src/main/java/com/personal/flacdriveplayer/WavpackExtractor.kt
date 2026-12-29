@@ -139,6 +139,27 @@ class WavpackExtractor : Extractor {
         return Extractor.RESULT_CONTINUE
     }
 
+        // libwavpack не пропускает ID3v2 сам, а sniff уже проверил, что за тегом идёт wvpk.
+    private fun skipId3v2Tag(input: ExtractorInput) {
+        val header = ByteArray(10)
+        input.resetPeekPosition()
+        input.peekFully(header, 0, 10)
+        if (header[0] == 'I'.code.toByte() &&
+            header[1] == 'D'.code.toByte() &&
+            header[2] == '3'.code.toByte()
+        ) {
+            val tagSize = ((header[6].toInt() and 0x7f) shl 21) or
+                ((header[7].toInt() and 0x7f) shl 14) or
+                ((header[8].toInt() and 0x7f) shl 7) or
+                (header[9].toInt() and 0x7f)
+            val hasFooter = (header[5].toInt() and 0x10) != 0
+            input.resetPeekPosition()
+            input.skipFully(10 + tagSize + if (hasFooter) 10 else 0)
+        } else {
+            input.resetPeekPosition()
+        }
+    }
+
     override fun seek(position: Long, uniqueId: Long) {
         // Перемотка не реализуется
     }

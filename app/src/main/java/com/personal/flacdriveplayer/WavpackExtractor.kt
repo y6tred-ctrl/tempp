@@ -96,10 +96,10 @@ class WavpackExtractor : Extractor {
                 }
             }
             val h = WavpackNative.openStream(bridge)
-            if (h == 0L) throw IOException("¦Э¦¦ TГ¦+¦-¦¬¦-TБTМ ¦-TВ¦¦TАTЛTВTМ ¦¬¦-TВ¦-¦¦ WavPack")
+            if (h == 0L) throw IOException("Не удалось открыть поток WavPack")
             val fmt = WavpackNative.getFormat(h) ?: run {
                 WavpackNative.close(h)
-                throw IOException("¦Э¦¦ TГ¦+¦-¦¬¦-TБTМ ¦¬TА¦-TЗ¦¬TВ¦-TВTМ TД¦-TА¦-¦-TВ WavPack")
+                throw IOException("Не удалось прочитать формат WavPack")
             }
 
             handle = h
@@ -125,7 +125,7 @@ class WavpackExtractor : Extractor {
         }
 
         val bytesRead = WavpackNative.readPcm(handle, pcmBuffer)
-        if (bytesRead == READ_ERROR) throw IOException("¦б¦-¦-¦¦ TЗTВ¦¦¦-¦¬TП ¦¬¦-TВ¦-¦¦¦- WavPack")
+        if (bytesRead == READ_ERROR) throw IOException("Сбой чтения потока WavPack")
         if (bytesRead <= 0) {
             return Extractor.RESULT_END_OF_INPUT
         }
@@ -139,7 +139,7 @@ class WavpackExtractor : Extractor {
         return Extractor.RESULT_CONTINUE
     }
 
-        // libwavpack не пропускает ID3v2 сам, а sniff уже проверил, что за тегом идёт wvpk.
+    // libwavpack не пропускает ID3v2 сам, а sniff уже проверил, что за тегом идёт wvpk.
     private fun skipId3v2Tag(input: ExtractorInput) {
         val header = ByteArray(10)
         input.resetPeekPosition()
